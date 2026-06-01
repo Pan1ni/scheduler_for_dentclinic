@@ -3,13 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Dental Clinic Scheduling System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: patients
+    description: Patient management
+  - name: doctors
+    description: Doctor management
+  - name: schedules
+    description: Schedule management
+  - name: appointments
+    description: Appointment management
+  - name: records
+    description: Medical records
 paths:
   /healthz:
     get:
@@ -24,6 +34,336 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      summary: List all patients
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by name or record number
+      responses:
+        "200":
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      summary: Create a new patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientInput"
+      responses:
+        "201":
+          description: Patient created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+
+  /patients/{id}:
+    get:
+      operationId: getPatient
+      tags: [patients]
+      summary: Get a patient by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patient found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Patient not found
+    delete:
+      operationId: deletePatient
+      tags: [patients]
+      summary: Delete a patient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Patient deleted
+        "404":
+          description: Patient not found
+
+  /doctors:
+    get:
+      operationId: listDoctors
+      tags: [doctors]
+      summary: List all doctors
+      responses:
+        "200":
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+    post:
+      operationId: createDoctor
+      tags: [doctors]
+      summary: Create a new doctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorInput"
+      responses:
+        "201":
+          description: Doctor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}:
+    delete:
+      operationId: deleteDoctor
+      tags: [doctors]
+      summary: Delete a doctor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Doctor deleted
+        "404":
+          description: Doctor not found
+
+  /schedules:
+    get:
+      operationId: listSchedules
+      tags: [schedules]
+      summary: Get schedule for a date
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Date in YYYY-MM-DD format
+      responses:
+        "200":
+          description: Schedule entries for the date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleEntry"
+
+  /schedules/doctors:
+    get:
+      operationId: listScheduleDoctors
+      tags: [schedules]
+      summary: Get doctors scheduled for a specific date
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Date in YYYY-MM-DD format
+      responses:
+        "200":
+          description: Doctors working on the date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+    post:
+      operationId: addDoctorToSchedule
+      tags: [schedules]
+      summary: Add a doctor to schedule for a date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleDoctorInput"
+      responses:
+        "201":
+          description: Doctor added to schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleDoctor"
+
+  /schedules/doctors/{id}:
+    delete:
+      operationId: removeDoctorFromSchedule
+      tags: [schedules]
+      summary: Remove a doctor from a schedule date
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Doctor removed from schedule
+        "404":
+          description: Schedule entry not found
+
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List appointments for a date and optionally a doctor
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: doctorId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Add a patient to a doctor's schedule slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Appointment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/{id}:
+    delete:
+      operationId: deleteAppointment
+      tags: [appointments]
+      summary: Remove an appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Appointment deleted
+        "404":
+          description: Not found
+
+  /appointments/{id}/status:
+    patch:
+      operationId: updateAppointmentStatus
+      tags: [appointments]
+      summary: Update appointment status (circle color indicator)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentStatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /records/{appointmentId}:
+    get:
+      operationId: getMedicalRecord
+      tags: [records]
+      summary: Get medical record content for an appointment
+      parameters:
+        - name: appointmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Medical record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalRecord"
+        "404":
+          description: No record found
+    put:
+      operationId: saveMedicalRecord
+      tags: [records]
+      summary: Create or update a medical record for an appointment
+      parameters:
+        - name: appointmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalRecordInput"
+      responses:
+        "200":
+          description: Record saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalRecord"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +374,141 @@ components:
       required:
         - status
 
+    Patient:
+      type: object
+      required: [id, lastName, firstName, patronymic, recordNumber]
+      properties:
+        id:
+          type: integer
+        lastName:
+          type: string
+        firstName:
+          type: string
+        patronymic:
+          type: string
+        recordNumber:
+          type: string
+
+    PatientInput:
+      type: object
+      required: [lastName, firstName, patronymic, recordNumber]
+      properties:
+        lastName:
+          type: string
+        firstName:
+          type: string
+        patronymic:
+          type: string
+        recordNumber:
+          type: string
+
+    Doctor:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    DoctorInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    ScheduleEntry:
+      type: object
+      required: [id, date, doctorId, timeSlot]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        doctorId:
+          type: integer
+        timeSlot:
+          type: string
+
+    ScheduleDoctor:
+      type: object
+      required: [id, date, doctorId]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        doctorId:
+          type: integer
+
+    ScheduleDoctorInput:
+      type: object
+      required: [date, doctorId]
+      properties:
+        date:
+          type: string
+        doctorId:
+          type: integer
+
+    Appointment:
+      type: object
+      required: [id, date, doctorId, patientId, timeSlot]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        doctorId:
+          type: integer
+        patientId:
+          type: integer
+        timeSlot:
+          type: string
+        status:
+          type: ["string", "null"]
+          description: "null, 'in_progress' (yellow), 'ended' (red), 'marked' (green)"
+        patientName:
+          type: ["string", "null"]
+        recordNumber:
+          type: ["string", "null"]
+
+    AppointmentInput:
+      type: object
+      required: [date, doctorId, patientId, timeSlot]
+      properties:
+        date:
+          type: string
+        doctorId:
+          type: integer
+        patientId:
+          type: integer
+        timeSlot:
+          type: string
+
+    AppointmentStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: ["string", "null"]
+
+    MedicalRecord:
+      type: object
+      required: [id, appointmentId, content]
+      properties:
+        id:
+          type: integer
+        appointmentId:
+          type: integer
+        content:
+          type: string
+        updatedAt:
+          type: string
+
+    MedicalRecordInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
