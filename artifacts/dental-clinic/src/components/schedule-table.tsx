@@ -59,6 +59,7 @@ export function ScheduleTable({
   };
 
   // Get selected doctor's appointments for left panel
+  console.log("appointments RAW:", appointments);
   const selectedDoctorAppointments = appointments.filter(a => a.doctorId === selectedDoctorId);
 
   return (
